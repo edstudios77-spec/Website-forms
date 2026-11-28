@@ -55,7 +55,7 @@ export async function destroySession(req: Req) {
   return `${COOKIE}=; Path=/api; HttpOnly; SameSite=Strict; Max-Age=0${secure(req)}`
 }
 
-export type Admin = { id: string; email: string; full_name: string | null }
+export type Admin = { id: string; email: string | null; username: string | null; full_name: string | null }
 
 /** Throws 401 unless the request has a valid admin session. Writes also need the CSRF header. */
 export async function requireAdmin(req: Req): Promise<Admin> {
@@ -63,7 +63,7 @@ export async function requireAdmin(req: Req): Promise<Admin> {
   const token = readCookie(req, COOKIE)
   if (!token) throw new HttpError(401, 'Please sign in.')
   const { rows } = await db().query<Admin>(
-    `select a.id, a.email, a.full_name
+    `select a.id, a.email, a.username, a.full_name
        from admin_sessions s join admins a on a.id = s.admin_id
       where s.token_hash = $1 and s.expires_at > now() and a.is_active`,
     [sha256(token)],

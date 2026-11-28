@@ -24,6 +24,7 @@ async function migrate(pool: pg.Pool) {
     await c.query('begin')
     await c.query('select pg_advisory_xact_lock(727140)') // one migration at a time
     await c.query(SCHEMA_SQL)
+    await seedAdmin(c)
     await c.query('commit')
   } catch (e) {
     await c.query('rollback').catch(() => {})
@@ -31,6 +32,26 @@ async function migrate(pool: pg.Pool) {
   } finally {
     c.release()
   }
+}
+
+/**
+ * Create the first administrator from ADMIN_USERNAME / ADMIN_EMAIL and
+ * ADMIN_PASSWORD_HASH (an scrypt hash, see scripts/hash-password.mjs) when no
+ * administrator exists yet.
+ */
+async function seedAdmin(c: pg.PoolClient) {
+  const username = process.env.ADMIN_USERNAME?.trim() || null
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase() || null
+  const hash = process.env.ADMIN_PASSWORD_HASH?.trim()
+  if ((!username && !email) || !hash?.startsWith('scrypt$')) return
+  const { rows } = await c.query<{ n: number }>('select count(*)::int as n from admins')
+  if (rows[0].n > 0) return
+  await c.query('insert into admins (username, email, full_name, password_hash) values ($1, $2, $3, $4)', [
+    username,
+    email,
+    username ?? email,
+    hash,
+  ])
 }
 
 async function ready() {

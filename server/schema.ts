@@ -30,6 +30,14 @@ create table if not exists admins (
   last_login_at  timestamptz
 );
 
+-- Sign in with email or username (added later; safe to re-run).
+alter table admins add column if not exists username text;
+alter table admins alter column email drop not null;
+create unique index if not exists admins_username_idx on admins (lower(username));
+do $$ begin
+  alter table admins add constraint admins_login_check check (email is not null or username is not null);
+exception when duplicate_object then null; end $$;
+
 create table if not exists admin_sessions (
   token_hash  text primary key,             -- sha256 of the cookie token
   admin_id    uuid not null references admins (id) on delete cascade,

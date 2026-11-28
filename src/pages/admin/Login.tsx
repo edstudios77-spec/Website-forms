@@ -74,8 +74,8 @@ export default function AdminLogin() {
                   </>
                 )}
                 <div>
-                  <label htmlFor="email" className="label">Email</label>
-                  <input id="email" type="email" autoComplete="username" required className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <label htmlFor="email" className="label">{needsSetup ? 'Email' : 'Email or username'}</label>
+                  <input id="email" type={needsSetup ? 'email' : 'text'} autoComplete="username" autoCapitalize="none" spellCheck={false} required className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
                 </div>
                 <div>
                   <label htmlFor="password" className="label">Password</label>

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Navigate, useLocation } from 'react-router-dom'
 import { api, ApiError } from './api'
 
-export type Admin = { id: string; email: string; full_name: string | null }
+export type Admin = { id: string; email: string | null; username: string | null; full_name: string | null }
 
 type AuthState = {
   loading: boolean
@@ -11,7 +11,8 @@ type AuthState = {
   needsSetup: boolean
   /** The server could not be reached or the database is not connected. */
   serverError: string | null
-  signIn: (email: string, password: string) => Promise<void>
+  signIn: (login: string, password: string) => Promise<void>
+  updateAccount: (input: { currentPassword: string; username?: string; email?: string; newPassword?: string }) => Promise<void>
   setup: (input: { code: string; email: string; name: string; password: string }) => Promise<void>
   signOut: () => Promise<void>
   /** Call when an API request returns 401. */
@@ -24,6 +25,7 @@ const Ctx = createContext<AuthState>({
   needsSetup: false,
   serverError: null,
   signIn: async () => {},
+  updateAccount: async () => {},
   setup: async () => {},
   signOut: async () => {},
   expired: () => {},
@@ -52,10 +54,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAdmin(r.admin)
   }, [])
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const r = await api<{ admin: Admin }>('/api/admin/session', { json: { email, password } })
+  const signIn = useCallback(async (login: string, password: string) => {
+    const r = await api<{ admin: Admin }>('/api/admin/session', { json: { login, password } })
     setAdmin(r.admin)
   }, [])
+
+  const updateAccount = useCallback(
+    async (input: { currentPassword: string; username?: string; email?: string; newPassword?: string }) => {
+      const r = await api<{ admin: Admin }>('/api/admin/session', { method: 'PATCH', json: input })
+      setAdmin(r.admin)
+    },
+    [],
+  )
 
   const signOut = useCallback(async () => {
     await api('/api/admin/session', { method: 'DELETE' }).catch(() => {})
@@ -64,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const expired = useCallback(() => setAdmin(null), [])
 
-  return <Ctx.Provider value={{ loading, admin, needsSetup, serverError, signIn, setup, signOut, expired }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ loading, admin, needsSetup, serverError, signIn, updateAccount, setup, signOut, expired }}>{children}</Ctx.Provider>
 }
 
 export const useAuth = () => useContext(Ctx)

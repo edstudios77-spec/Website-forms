@@ -21,7 +21,9 @@ Staff manage the submitted briefs from a private admin dashboard.
 
 1. **Connect a PostgreSQL database.** In Vercel, go to the project, then **Storage**, then **Create Database**. Choose **Neon** (free) and connect it to this project. That sets `DATABASE_URL` automatically. Any other PostgreSQL 13+ database also works: add its connection string as `DATABASE_URL` in **Settings → Environment Variables**.
 2. **Redeploy** (Deployments → ⋯ → Redeploy). The app creates its tables automatically on first use.
-3. **Create the first staff account.** Open `/admin` on the site. While no staff account exists, it shows a setup form that asks for the setup code (the `SETUP_CODE` environment variable). After the first account exists, the setup form is permanently disabled.
+3. **Sign in at `/admin`.** The first staff account is created automatically from `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` the first time the database is used. Staff can sign in with either their username or their email. To change your username, email or password, use **Account** in the dashboard header.
+
+   If those two variables are not set, `/admin` instead shows a one-time setup form protected by `SETUP_CODE`.
 
 Add or reset staff accounts from a computer with the repository:
 
@@ -30,7 +32,7 @@ npm install
 ```
 
 ```bash
-DATABASE_URL=postgres://... npm run admin:create -- name@example.com "Full Name"
+DATABASE_URL=postgres://... npm run admin:create -- <email or username> "Full Name"
 ```
 
 ### Run locally
@@ -48,7 +50,9 @@ The Vite dev server serves the `/api` routes as well.
 | Name | Required | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | PostgreSQL connection string (`POSTGRES_URL` also works) |
-| `SETUP_CODE` | For first setup | Code for creating the first staff account at `/admin` (12+ characters) |
+| `ADMIN_USERNAME` | For first setup | Username of the first staff account (created when no account exists yet) |
+| `ADMIN_PASSWORD_HASH` | For first setup | Its password as an scrypt hash: `node scripts/hash-password.mjs "<password>"` |
+| `SETUP_CODE` | Optional | Code for the setup form at `/admin`, used when the two variables above are not set |
 | `DATABASE_SSL` | No | `disable` for servers without SSL, `no-verify` for self-signed certificates |
 
 ## Downloads
