@@ -330,13 +330,13 @@ function FilesInput({ id, describedBy, accept, kind, draftId, value, onChange, o
       {(value.length > 0 || pending.length > 0) && (
         <ul className="mt-3 space-y-2" aria-live="polite">
           {value.map((f) => (
-            <li key={f.path} className="flex items-center gap-3 rounded-md border border-line px-4 py-3">
+            <li key={f.id} className="flex items-center gap-3 rounded-md border border-line px-4 py-3">
               <FileIcon className="size-5 shrink-0 text-muted" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{f.name}</span>
                 <span className="block text-xs text-muted">{formatBytes(f.size)} · Uploaded</span>
               </span>
-              <button type="button" className="grid size-8 place-items-center rounded-full hover:bg-wash" aria-label={`Remove ${f.name}`} onClick={() => onChange(value.filter((x) => x.path !== f.path))}>
+              <button type="button" className="grid size-8 place-items-center rounded-full hover:bg-wash" aria-label={`Remove ${f.name}`} onClick={() => onChange(value.filter((x) => x.id !== f.id))}>
                 <X />
               </button>
             </li>

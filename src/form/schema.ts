@@ -3,7 +3,7 @@
 // are all driven from this file.
 
 export type UploadedFile = {
-  path: string
+  id: string
   name: string
   size: number
   type: string
@@ -226,7 +226,7 @@ export const STEPS: Step[] = [
       { id: 'mode', label: 'Light mode, dark mode or both?', type: 'radio', required: true, options: ['Light mode', 'Dark mode', 'Both', 'No preference'] },
       { id: 'style', label: 'Preferred design style', type: 'checkboxes', required: true, options: ['Minimalist', 'Modern', 'Luxury', 'Corporate', 'Creative', 'Futuristic', 'Other'], otherOption: 'Other' },
       { id: 'references', label: 'Website reference links', type: 'tags', placeholder: 'Paste a link and press Enter', help: 'Websites you like the look or functionality of.' },
-      { id: 'inspirationFiles', label: 'Screenshots or design inspiration', type: 'files', fileKind: 'inspiration', accept: 'image/*,.pdf', help: 'Images or PDFs, up to 15 MB each.' },
+      { id: 'inspirationFiles', label: 'Screenshots or design inspiration', type: 'files', fileKind: 'inspiration', accept: 'image/*,.pdf', help: 'Images or PDFs, up to 4 MB each.' },
     ],
   },
   {
@@ -257,7 +257,7 @@ export const STEPS: Step[] = [
     description: 'Let us know what you already have. If something is missing, we can help create it.',
     fields: [
       ...ASSETS.map<Field>((x) => ({ id: x.id, label: x.label, type: 'radio', required: true, options: ASSET_OPTIONS, half: true })),
-      { id: 'assetFiles', label: 'Upload your assets', type: 'files', fileKind: 'brand_asset', accept: FILE_ACCEPT, help: 'Logos, images, documents, brand guidelines. Up to 15 MB per file. Large videos can be shared by link below.' },
+      { id: 'assetFiles', label: 'Upload your assets', type: 'files', fileKind: 'brand_asset', accept: FILE_ACCEPT, help: 'Logos, images, documents, brand guidelines. Up to 4 MB per file. Share larger files and videos as links below.' },
       { id: 'assetLinks', label: 'Links to files (Google Drive, Dropbox, WeTransfer)', type: 'tags', placeholder: 'Paste a link and press Enter' },
     ],
   },

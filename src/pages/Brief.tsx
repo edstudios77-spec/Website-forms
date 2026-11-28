@@ -8,15 +8,13 @@ import {
   REVIEW_STEP,
   STEPS,
   TOTAL_STEPS,
-  allFiles,
   cleanAnswers,
   isVisible,
   validateStep,
-  type Answers,
   type Value,
 } from '../form/schema'
 import { clearDraft, loadDraft, newDraft, saveDraft, type Draft } from '../lib/draft'
-import { supabase, supabaseConfigured } from '../lib/supabase'
+import { api } from '../lib/api'
 
 export default function Brief() {
   const navigate = useNavigate()
@@ -135,40 +133,20 @@ export default function Brief() {
         return
       }
     }
-    if (!supabaseConfigured) {
-      setSubmitError('Submissions are not configured yet. Please contact Baiden Creatives directly.')
-      return
-    }
-
     setSubmitting(true)
-    const clean: Answers = { ...cleanAnswers(answers), review: { confirmed: true } }
-    const files = allFiles(clean)
     try {
-      const { data, error } = await supabase.rpc('submit_project_brief', {
-        p_draft_id: draftId,
-        p_answers: clean,
-        p_files: files,
-        p_user_agent: navigator.userAgent,
+      const r = await api<{ reference: string }>('/api/submit', {
+        json: { draftId, answers: { ...answers, review: { confirmed: true } } },
       })
-      if (error) throw error
-      const row = Array.isArray(data) ? data[0] : data
-      if (!row?.reference) throw new Error('No reference was returned.')
+      const clean = cleanAnswers(answers)
       clearDraft()
-      navigate(`/success/${encodeURIComponent(row.reference)}`, {
+      navigate(`/success/${encodeURIComponent(r.reference)}`, {
         replace: true,
-        state: { reference: row.reference, name: clean.client?.fullName, email: clean.client?.email, project: clean.overview?.projectName },
+        state: { reference: r.reference, name: clean.client?.fullName, email: clean.client?.email, project: clean.overview?.projectName },
       })
     } catch (e) {
-      const msg = (e as { message?: string }).message ?? ''
-      const friendly =
-        /fetch|network|Failed to fetch|timeout/i.test(msg)
-          ? 'We couldn’t reach our servers. Check your connection and try again. Your answers have been saved.'
-          : /check constraint|violates/i.test(msg)
-            ? 'Some details look invalid. Please review your contact information and try again.'
-            : msg && msg.length < 160
-              ? msg
-              : 'Something went wrong while submitting. Please try again. Your answers have been saved.'
-      setSubmitError(friendly)
+      const msg = (e as Error).message
+      setSubmitError(`${msg}${/try again/i.test(msg) ? ' Your answers are still saved.' : ''}`)
       setSubmitting(false)
     }
   }

@@ -3,7 +3,7 @@ import { Logo } from '../../components/Brand'
 import { useAuth } from '../../lib/auth'
 
 export function AdminLayout({ children }: { children: ReactNode }) {
-  const { session, signOut } = useAuth()
+  const { admin, signOut } = useAuth()
   return (
     <div className="min-h-dvh bg-wash">
       <header className="sticky top-0 z-20 border-b border-line bg-white/90 backdrop-blur print:hidden">
@@ -13,7 +13,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             <span className="hidden border-l border-line pl-3 text-sm text-muted sm:inline">Admin</span>
           </div>
           <div className="flex items-center gap-4 text-sm">
-            <span className="hidden text-muted md:inline">{session?.user.email}</span>
+            <span className="hidden text-muted md:inline">{admin?.email}</span>
             <button className="btn-secondary btn-sm" onClick={signOut}>Sign out</button>
           </div>
         </div>

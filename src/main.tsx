@@ -9,7 +9,6 @@ import { AuthProvider, RequireAdmin } from './lib/auth'
 
 // Admin screens are split out so clients never download them.
 const AdminLogin = lazy(() => import('./pages/admin/Login'))
-const ResetPassword = lazy(() => import('./pages/admin/ResetPassword'))
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'))
 const SubmissionDetail = lazy(() => import('./pages/admin/SubmissionDetail'))
 
@@ -43,7 +42,6 @@ createRoot(document.getElementById('root')!).render(
               <AuthProvider>
                 <Routes>
                   <Route path="login" element={<AdminLogin />} />
-                  <Route path="reset-password" element={<ResetPassword />} />
                   <Route index element={<RequireAdmin><Dashboard /></RequireAdmin>} />
                   <Route path="briefs/:id" element={<RequireAdmin><SubmissionDetail /></RequireAdmin>} />
                   <Route path="*" element={<NotFound />} />

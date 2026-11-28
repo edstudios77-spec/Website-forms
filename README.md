@@ -1,12 +1,10 @@
-# Baiden Creatives — Client Project Brief
+# Baiden Creatives: Client Project Brief
 
-A client onboarding and website project intake platform for Baiden Creatives
-(baidencreatives.org). It has three parts. Clients open a link, work through a
-10-step brief and get a project reference number. The team manages every brief
-from a private admin dashboard.
+The client onboarding and project intake platform for Baiden Creatives (baidencreatives.org).
+Clients fill in a 10-step project brief and receive a project reference number.
+Staff manage the submitted briefs from a private admin dashboard.
 
-**Stack:** React 19 + TypeScript + Vite + Tailwind CSS v4, with Supabase for the
-Postgres database, Auth and Storage. It is a static single-page app that deploys to Vercel, Netlify or any static host.
+**Stack:** React, TypeScript, Vite and Tailwind CSS on the front end. Node.js API routes in `/api` run as Vercel serverless functions. Data is stored in **PostgreSQL**.
 
 ## Routes
 
@@ -14,83 +12,82 @@ Postgres database, Auth and Storage. It is a static single-page app that deploys
 | --- | --- | --- |
 | `/` | Public | Landing page |
 | `/brief` | Public | Multi-step questionnaire (autosaves, resumable) |
-| `/success/:ref` | Public | Confirmation with project reference (only after the server confirms) |
-| `/admin/login` | Team | Sign in |
-| `/admin` | Admins | All briefs: search, filters, stats, CSV export |
-| `/admin/briefs/:id` | Admins | Full brief, files (preview/download), status, notes, history, CSV/JSON/print export |
-
-Send clients the link to `/brief`, or to `/` if you want them to see the intro first.
+| `/success/:ref` | Public | Confirmation with project reference |
+| `/admin/login` | Staff | Sign in |
+| `/admin` | Staff | All briefs: search, filters, CSV export |
+| `/admin/briefs/:id` | Staff | Full brief, files, status, notes, history, CSV/JSON/print export |
 
 ## Setup
 
-### 1. Create the Supabase project
+### 1. Create a PostgreSQL database
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor** and run all of
-   `supabase/migrations/20261127000000_init.sql`. The script is safe to re-run.
-   If you use the Supabase CLI, run `supabase db push` instead.
-   The migration creates:
-   - the tables `clients`, `submissions`, `submission_assets`, `internal_notes`, `status_history` and `admins`
-   - Row Level Security on every table
-   - the private storage bucket `project-assets` (15 MB per file, with an allow-list of image, PDF and document types)
-   - the `submit_project_brief` function, which is the only way the public can write data
+Any PostgreSQL 13+ server works, including Neon, Vercel Postgres (Neon), Railway, Render, Supabase Postgres or your own server.
+Copy its connection string.
 
-### 2. Create an admin
+### 2. Create the tables and the first admin
 
-1. In **Authentication → Users**, select **Add user** and create the team member's email and password.
-2. In **SQL Editor**, run:
+```bash
+cp .env.example .env.local        # set DATABASE_URL
+npm install
+npm run db:migrate                 # creates the tables (safe to re-run)
+npm run admin:create -- you@baidencreatives.org "Your Name"
+```
 
-   ```sql
-   insert into public.admins (user_id, full_name)
-   select id, 'Your Name' from auth.users where email = 'you@baidencreatives.org';
-   ```
-
-3. In **Authentication → Providers → Email**, turn off **Allow new users to sign up**. Only accounts you create can sign in, and only accounts in `admins` can see data.
-4. In **Authentication → URL Configuration**, set the Site URL to your deployed domain, for example `https://brief.baidencreatives.org`. Add `https://<domain>/admin/reset-password` to the redirect URLs so password resets work.
+`admin:create` asks for a password of at least 10 characters. Run it again for the same email to reset that admin's password. Resetting a password also signs that admin out everywhere.
 
 ### 3. Run locally
 
 ```bash
-cp .env.example .env.local   # fill in Project URL + anon public key (Settings → API)
-npm install
 npm run dev
 ```
 
-### 4. Deploy (Vercel)
+The Vite dev server runs the `/api` routes as well, so the whole app works locally.
 
-Import the repo and add the env vars `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-`vercel.json` already handles SPA routing and security headers.
+### 4. Deploy to Vercel
 
-## Security model
+In the Vercel project, go to **Settings → Environment Variables** and add `DATABASE_URL`. Then redeploy.
+If your database uses a self-signed certificate, also set `DATABASE_SSL=no-verify`. If it has no SSL, set `DATABASE_SSL=disable`.
 
-- The **anon key is public by design**. Every protection lives in the database.
-- Anonymous visitors **cannot read any table**. They can only call
-  `submit_project_brief`. That function validates the payload (required fields,
-  email and phone CHECK constraints, a size cap, the confirmation flag) and writes
-  the client, submission and file records in one transaction.
-- **Submissions are idempotent.** Each draft has a UUID, so a retried or
-  double-clicked submit returns the same reference and never creates a duplicate.
-- **Uploads:** visitors can upload only into `uploads/<draft-uuid>/`. They cannot
-  list, read, overwrite or delete files. On submit, the database checks that each
-  file actually exists in that draft's folder.
-- **Admins** are users listed in `public.admins`, checked by `is_admin()`. Admins
-  can read everything and change a brief's status. Column-level grants plus a
-  trigger stop anyone from editing a client's answers. Admins can add notes and
-  delete only their own. Files are opened through signed URLs that expire after 5 minutes.
-- Every status change is written to `status_history` automatically.
+## Database
+
+The schema is in `db/schema.sql`:
+
+| Table | Holds |
+| --- | --- |
+| `clients` | Contact details for each submission |
+| `submissions` | Each project brief: reference, status, key fields and the full answers as JSON |
+| `uploads` | Uploaded files, stored in the database as `bytea` |
+| `internal_notes` | Staff notes on a brief |
+| `status_history` | Every status change: who made it and when |
+| `admins`, `admin_sessions`, `login_attempts` | Staff accounts and sign-in |
+
+## Security
+
+- Clients can only call two endpoints: `POST /api/upload` and `POST /api/submit`.
+  The server re-runs the same validation as the form. It writes the client,
+  submission and file links in a single transaction.
+- Submitting is idempotent. Each draft has a UUID, so a retried submit returns
+  the original reference and never creates a duplicate.
+- Uploads are restricted to images, PDFs and office documents, up to 4 MB per
+  file and 30 files per brief, with a per-IP hourly limit. The file type comes from
+  the extension, not from the browser. Files are only served to signed-in staff.
+  Only images and PDFs display in the browser; everything else downloads.
+- Staff passwords are hashed with scrypt. Sessions use random tokens, and only a
+  hash of each token is stored. Session cookies are HttpOnly, Secure and SameSite=Strict.
+  Every admin write also requires a CSRF header. Sign-in is limited to 8 failed
+  attempts per email or IP address every 15 minutes.
+- All SQL is parameterised.
 
 ## Customising
 
 All questions, options, conditional logic and validation live in
-**`src/form/schema.ts`**. The form, the review step and the admin view are all
-generated from it. Budget ranges are currently in GH₵; edit the `budget` options to change them.
-Colours and type tokens are in `src/index.css`.
+`src/form/schema.ts`. That one file drives the form, the review step, server
+validation and the admin view. Budget ranges are in GH₵. Colours and fonts are in `src/index.css`.
 
-## Notes and limitations
+## Notes
 
-- Draft progress is saved in the browser (`localStorage`), so it resumes on the same device only.
-- Files upload to storage as soon as they are added. Files from drafts that are
-  never submitted stay in `uploads/`. You can clean them up periodically by
-  deleting objects that have no matching `submission_assets` row.
-- There are no email notifications yet. You could add them with a Supabase Database Webhook on
-  `submissions` insert that calls an email service such as Resend.
+- Draft progress is saved in the browser, so a client can resume on the same device only.
+- Files from briefs that are never submitted stay in `uploads` with no
+  `submission_id`. To clean them up periodically:
+  `delete from uploads where submission_id is null and created_at < now() - interval '30 days';`
+- Larger files such as videos can be shared as links in the form.

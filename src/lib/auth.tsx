@@ -1,67 +1,72 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import type { Session } from '@supabase/supabase-js'
-import { supabase, supabaseConfigured } from './supabase'
+import { api, ApiError } from './api'
+
+export type Admin = { id: string; email: string; full_name: string | null }
 
 type AuthState = {
   loading: boolean
-  session: Session | null
-  isAdmin: boolean
+  admin: Admin | null
+  signIn: (email: string, password: string) => Promise<void>
   signOut: () => Promise<void>
+  /** Call when an API request returns 401. */
+  expired: () => void
 }
 
-const Ctx = createContext<AuthState>({ loading: true, session: null, isAdmin: false, signOut: async () => {} })
+const Ctx = createContext<AuthState>({
+  loading: true,
+  admin: null,
+  signIn: async () => {},
+  signOut: async () => {},
+  expired: () => {},
+})
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null)
-  const [isAdmin, setIsAdmin] = useState(false)
-  const [loading, setLoading] = useState(supabaseConfigured)
+  const [admin, setAdmin] = useState<Admin | null>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!supabaseConfigured) return
-    let active = true
-
-    const check = async (s: Session | null) => {
-      setSession(s)
-      if (!s) {
-        setIsAdmin(false)
-        setLoading(false)
-        return
-      }
-      const { data, error } = await supabase.rpc('is_admin')
-      if (active) {
-        setIsAdmin(!error && data === true)
-        setLoading(false)
-      }
-    }
-
-    supabase.auth.getSession().then(({ data }) => check(data.session))
-    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
-      if (event === 'TOKEN_REFRESHED') {
-        setSession(s)
-        return
-      }
-      setLoading(true)
-      // Defer so we don't call Supabase inside the auth callback.
-      setTimeout(() => check(s), 0)
-    })
-    return () => {
-      active = false
-      sub.subscription.unsubscribe()
-    }
+    api<{ admin: Admin }>('/api/admin/session')
+      .then((r) => setAdmin(r.admin))
+      .catch(() => setAdmin(null))
+      .finally(() => setLoading(false))
   }, [])
 
-  const signOut = async () => {
-    await supabase.auth.signOut()
-  }
+  const signIn = useCallback(async (email: string, password: string) => {
+    const r = await api<{ admin: Admin }>('/api/admin/session', { json: { email, password } })
+    setAdmin(r.admin)
+  }, [])
 
-  return <Ctx.Provider value={{ loading, session, isAdmin, signOut }}>{children}</Ctx.Provider>
+  const signOut = useCallback(async () => {
+    await api('/api/admin/session', { method: 'DELETE' }).catch(() => {})
+    setAdmin(null)
+  }, [])
+
+  const expired = useCallback(() => setAdmin(null), [])
+
+  return <Ctx.Provider value={{ loading, admin, signIn, signOut, expired }}>{children}</Ctx.Provider>
 }
 
 export const useAuth = () => useContext(Ctx)
 
+/** Wrap admin API calls so an expired session sends the user back to sign in. */
+export function useAdminApi() {
+  const { expired } = useAuth()
+  return useCallback(
+    async <T,>(fn: () => Promise<T>): Promise<T> => {
+      try {
+        return await fn()
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) expired()
+        throw e
+      }
+    },
+    [expired],
+  )
+}
+
 export function RequireAdmin({ children }: { children: ReactNode }) {
-  const { loading, session, isAdmin } = useAuth()
+  const { loading, admin } = useAuth()
   const loc = useLocation()
   if (loading) {
     return (
@@ -70,6 +75,6 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
       </div>
     )
   }
-  if (!session || !isAdmin) return <Navigate to="/admin/login" replace state={{ from: loc.pathname + loc.search }} />
+  if (!admin) return <Navigate to="/admin/login" replace state={{ from: loc.pathname + loc.search }} />
   return <>{children}</>
 }

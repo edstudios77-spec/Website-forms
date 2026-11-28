@@ -1,40 +1,22 @@
-import { BUCKET, supabase } from './supabase'
+import { api } from './api'
 import type { UploadedFile } from '../form/schema'
 
-export const MAX_FILE_BYTES = 15 * 1024 * 1024
+export const MAX_FILE_BYTES = 4 * 1024 * 1024
+export const MAX_FILE_LABEL = '4 MB'
 
-const safeName = (name: string) => {
-  const dot = name.lastIndexOf('.')
-  const base = (dot > 0 ? name.slice(0, dot) : name)
-    .normalize('NFKD')
-    .replace(/[^\w\- ]+/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-    .slice(0, 60) || 'file'
-  const ext = dot > 0 ? name.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) : ''
-  return ext ? `${base}.${ext}` : base
-}
-
-export async function uploadBriefFile(
-  draftId: string,
-  file: File,
-  kind: UploadedFile['kind'],
-): Promise<UploadedFile> {
-  if (file.size > MAX_FILE_BYTES) throw new Error(`${file.name} is larger than 15 MB.`)
-  const path = `uploads/${draftId}/${crypto.randomUUID().slice(0, 8)}-${safeName(file.name)}`
-  const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
-    contentType: file.type || 'application/octet-stream',
-    upsert: false,
-  })
-  if (error) {
-    const msg = /mime|type/i.test(error.message)
-      ? `${file.name}: this file type is not supported.`
-      : /size|large/i.test(error.message)
-        ? `${file.name} is too large.`
-        : `${file.name} could not be uploaded. Please try again.`
-    throw new Error(msg)
+export async function uploadBriefFile(draftId: string, file: File, kind: UploadedFile['kind']): Promise<UploadedFile> {
+  if (file.size > MAX_FILE_BYTES) throw new Error(`${file.name} is larger than ${MAX_FILE_LABEL}.`)
+  if (file.size === 0) throw new Error(`${file.name} is empty.`)
+  const params = new URLSearchParams({ draft: draftId, kind, name: file.name })
+  try {
+    return await api<UploadedFile>(`/api/upload?${params}`, {
+      method: 'POST',
+      body: file,
+      headers: { 'Content-Type': 'application/octet-stream' },
+    })
+  } catch (e) {
+    throw new Error((e as Error).message || `${file.name} could not be uploaded.`)
   }
-  return { path, name: file.name, size: file.size, type: file.type, kind }
 }
 
 export const formatBytes = (n: number) =>
