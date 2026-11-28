@@ -1,6 +1,6 @@
 import type { Answers } from '../form/schema'
 
-const KEY = 'bc.brief.draft.v1'
+const KEY = 'tw.brief.draft.v1'
 
 export type Draft = {
   draftId: string

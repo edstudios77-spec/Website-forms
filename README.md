@@ -1,6 +1,6 @@
-# Baiden Creatives: Client Project Brief
+# Trustworthy: Client Project Brief
 
-The client onboarding and project intake platform for Baiden Creatives (baidencreatives.org).
+The client onboarding and project intake platform for Trustworthy, website design and development by Michael, Daniel & David.
 Clients fill in a 10-step project brief and receive a project reference number.
 Staff manage the submitted briefs from a private admin dashboard.
 
@@ -30,7 +30,7 @@ Copy its connection string.
 cp .env.example .env.local        # set DATABASE_URL
 npm install
 npm run db:migrate                 # creates the tables (safe to re-run)
-npm run admin:create -- you@baidencreatives.org "Your Name"
+npm run admin:create -- you@example.com "Your Name"
 ```
 
 `admin:create` asks for a password of at least 10 characters. Run it again for the same email to reset that admin's password. Resetting a password also signs that admin out everywhere.

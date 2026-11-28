@@ -8,7 +8,7 @@ const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 async function newReference(c: PoolClient) {
   const now = new Date()
-  const prefix = `BC-${String(now.getUTCFullYear()).slice(2)}${String(now.getUTCMonth() + 1).padStart(2, '0')}-`
+  const prefix = `TW-${String(now.getUTCFullYear()).slice(2)}${String(now.getUTCMonth() + 1).padStart(2, '0')}-`
   for (;;) {
     let ref = prefix
     for (let i = 0; i < 6; i++) ref += ALPHABET[randomInt(ALPHABET.length)]

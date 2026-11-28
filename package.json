@@ -1,7 +1,7 @@
 {
-  "name": "baiden-creatives-brief",
+  "name": "trustworthy-brief",
   "version": "1.0.0",
-  "description": "Baiden Creatives client onboarding and website project intake platform",
+  "description": "Trustworthy client onboarding and website project intake platform",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

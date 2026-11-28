@@ -249,7 +249,7 @@ export default function SubmissionDetail() {
 
           <section className="card p-5" aria-labelledby="notes-h">
             <h2 id="notes-h" className="text-sm font-medium text-muted">Internal notes</h2>
-            <p className="mt-1 text-xs text-muted">Only visible to Baiden Creatives staff.</p>
+            <p className="mt-1 text-xs text-muted">Only visible to Trustworthy staff.</p>
             <form onSubmit={addNote} className="mt-4 print:hidden">
               <label htmlFor="note" className="sr-only">New note</label>
               <textarea id="note" className="input text-sm" placeholder="Add a note" value={note} maxLength={10000} onChange={(e) => setNote(e.target.value)} />

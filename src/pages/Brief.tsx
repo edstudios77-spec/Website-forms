@@ -271,7 +271,7 @@ export default function Brief() {
                     />
                     <span className="text-[15px] leading-relaxed">
                       I confirm that the information provided is accurate and complete to the best of my knowledge, and
-                      I agree to Baiden Creatives using it to plan and quote my project.
+                      I agree to Trustworthy using it to plan and quote my project.
                     </span>
                   </label>
                   {confirmError && !confirmed && (

@@ -1,4 +1,4 @@
--- Baiden Creatives: client project brief platform
+-- Trustworthy: client project brief platform
 -- PostgreSQL schema. Safe to run more than once (npm run db:migrate).
 
 create extension if not exists pgcrypto;

@@ -33,7 +33,7 @@ export default function Success() {
         <div className="max-w-2xl">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Your Vision Has Been Received.</h1>
           <p className="mt-5 text-lg leading-relaxed text-muted">
-            Thank you for choosing Baiden Creatives. We’ve received your project brief and will review your
+            Thank you for choosing Trustworthy. We’ve received your project brief and will review your
             requirements. Our team will contact you to discuss the next steps.
           </p>
 
@@ -56,8 +56,7 @@ export default function Success() {
           </dl>
 
           <div className="mt-10 flex flex-wrap gap-3">
-            <a href="https://baidencreatives.org" className="btn-primary">Go to baidencreatives.org</a>
-            <button type="button" onClick={() => window.print()} className="btn-secondary">Print</button>
+            <button type="button" onClick={() => window.print()} className="btn-secondary">Print confirmation</button>
           </div>
         </div>
       </main>

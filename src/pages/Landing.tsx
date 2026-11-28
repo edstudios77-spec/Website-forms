@@ -11,9 +11,7 @@ export default function Landing() {
       <header className="border-b border-line">
         <div className="container-page flex h-16 items-center justify-between">
           <Logo />
-          <a href="https://baidencreatives.org" className="text-sm text-muted hover:text-ink" target="_blank" rel="noreferrer">
-            Main website
-          </a>
+          <span className="text-sm text-muted">Website design &amp; development</span>
         </div>
       </header>
 
@@ -32,6 +30,14 @@ export default function Landing() {
               <span className="text-sm text-muted">Takes about 5–10 minutes</span>
             </div>
           </div>
+
+          <figure className="mt-16 max-w-2xl border-l-2 border-ink pl-5">
+            <blockquote className="text-lg leading-relaxed">
+              “People do business with people they know, like and trust. We don’t just build websites. What we build is
+              credibility.”
+            </blockquote>
+            <figcaption className="mt-3 text-sm text-muted">Michael, Daniel &amp; David, Trustworthy</figcaption>
+          </figure>
         </section>
 
       </main>

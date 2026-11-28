@@ -107,7 +107,7 @@ export default function Dashboard() {
           Files: x.file_count,
         })),
       )
-      download(`baiden-briefs-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv')
+      download(`trustworthy-briefs-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv')
     } catch (e) {
       setError((e as Error).message)
     } finally {

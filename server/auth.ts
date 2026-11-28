@@ -2,7 +2,7 @@ import { createHash, randomBytes, scrypt as _scrypt, timingSafeEqual } from 'nod
 import { db } from './db.js'
 import { HttpError, type Req } from './http.js'
 
-const COOKIE = 'bc_admin'
+const COOKIE = 'tw_admin'
 const SESSION_DAYS = 7
 const N = 16384
 
