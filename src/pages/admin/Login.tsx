@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Logo } from '../../components/Brand'
-import { Alert, Lock } from '../../components/Icons'
+import { Alert } from '../../components/Icons'
 import { useAuth } from '../../lib/auth'
 import { supabase, supabaseConfigured } from '../../lib/supabase'
 
@@ -55,17 +55,14 @@ export default function AdminLogin() {
       <div className="w-full max-w-sm">
         <div className="mb-8 flex justify-center"><Logo /></div>
         <div className="card p-7 sm:p-8">
-          <div className="mb-6 flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-full bg-wash"><Lock /></span>
-            <div>
-              <h1 className="font-semibold">Team sign in</h1>
-              <p className="text-sm text-muted">Authorised administrators only</p>
-            </div>
+          <div className="mb-6">
+            <h1 className="text-lg font-semibold">Staff sign in</h1>
+            <p className="text-sm text-muted">Authorised administrators only</p>
           </div>
 
           {signedInNotAdmin ? (
             <div className="space-y-4">
-              <p className="rounded-2xl bg-red-50 p-4 text-sm text-danger">
+              <p className="rounded-md bg-red-50 p-4 text-sm text-danger">
                 {session.user.email} is signed in but does not have administrator access.
               </p>
               <button className="btn-secondary w-full" onClick={signOut}>Sign out</button>

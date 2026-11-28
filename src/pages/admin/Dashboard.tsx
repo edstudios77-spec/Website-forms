@@ -151,8 +151,7 @@ export default function Dashboard() {
     <AdminLayout>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow">Dashboard</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Project briefs</h1>
+          <h1 className="text-2xl font-semibold">Project briefs</h1>
         </div>
         <button className="btn-secondary btn-sm self-start sm:self-auto" onClick={exportCsv} disabled={exporting || total === 0}>
           {exporting ? <span className="spinner" /> : <Download />} Export CSV
@@ -169,7 +168,7 @@ export default function Dashboard() {
           const content = (
             <>
               <dt className="text-sm text-muted">{s.label}</dt>
-              <dd className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">{s.v ?? '–'}</dd>
+              <dd className="mt-1 text-2xl font-semibold tabular-nums">{s.v ?? '–'}</dd>
             </>
           )
           return s.noLink ? (
@@ -226,7 +225,7 @@ export default function Dashboard() {
       )}
 
       {error && (
-        <p role="alert" className="mt-6 flex items-center gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-danger"><Alert /> {error}</p>
+        <p role="alert" className="mt-6 flex items-center gap-2 rounded-md bg-red-50 px-4 py-3 text-sm text-danger"><Alert /> {error}</p>
       )}
 
       {/* Results */}

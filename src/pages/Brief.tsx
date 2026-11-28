@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Logo } from '../components/Brand'
-import { Alert, ArrowLeft, ArrowRight, Check } from '../components/Icons'
+import { Alert, Check } from '../components/Icons'
 import { FieldControl } from '../form/Fields'
 import { ReviewSummary } from '../form/Review'
 import {
@@ -162,12 +162,12 @@ export default function Brief() {
       const msg = (e as { message?: string }).message ?? ''
       const friendly =
         /fetch|network|Failed to fetch|timeout/i.test(msg)
-          ? 'We couldn’t reach our servers. Check your connection and try again — your answers are saved.'
+          ? 'We couldn’t reach our servers. Check your connection and try again. Your answers have been saved.'
           : /check constraint|violates/i.test(msg)
             ? 'Some details look invalid. Please review your contact information and try again.'
             : msg && msg.length < 160
               ? msg
-              : 'Something went wrong while submitting. Please try again — your answers are saved.'
+              : 'Something went wrong while submitting. Please try again. Your answers have been saved.'
       setSubmitError(friendly)
       setSubmitting(false)
     }
@@ -191,7 +191,7 @@ export default function Brief() {
           </div>
         </div>
         <div
-          className="h-[3px] bg-line"
+          className="h-1 bg-line"
           role="progressbar"
           aria-label="Brief progress"
           aria-valuemin={0}
@@ -202,7 +202,7 @@ export default function Brief() {
         </div>
       </header>
 
-      <div className="container-page grid gap-10 py-8 sm:py-12 lg:grid-cols-[220px_1fr]">
+      <div className="container-page grid gap-10 py-8 sm:py-10 lg:grid-cols-[230px_1fr]">
         {/* Step rail (desktop) */}
         <nav aria-label="Brief sections" className="hidden lg:block">
           <ol className="sticky top-28 space-y-1">
@@ -216,9 +216,9 @@ export default function Brief() {
                     disabled={!done}
                     onClick={() => goTo(i)}
                     aria-current={active ? 'step' : undefined}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors ${active ? 'bg-white font-medium text-ink shadow-[0_0_0_1px_var(--color-line)]' : done ? 'text-ink hover:bg-white' : 'text-neutral-400'}`}
+                    className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors ${active ? 'bg-white font-medium text-ink' : done ? 'text-ink hover:bg-white' : 'text-neutral-400'}`}
                   >
-                    <span className={`grid size-5 shrink-0 place-items-center rounded-full border text-[10px] ${done ? 'border-ink bg-ink text-white' : active ? 'border-ink' : 'border-neutral-300'}`}>
+                    <span className={`grid size-5 shrink-0 place-items-center rounded-full border text-[11px] ${done ? 'border-ink bg-ink text-white' : active ? 'border-ink' : 'border-neutral-300'}`}>
                       {done ? <Check className="size-3" /> : i + 1}
                     </span>
                     {s.title}
@@ -231,8 +231,8 @@ export default function Brief() {
 
         <main className="min-w-0">
           {restored && (
-            <div className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-line bg-white px-5 py-3.5 text-sm animate-rise">
-              <span>Welcome back — we restored your saved progress.</span>
+            <div className="mb-6 flex items-center justify-between gap-4 rounded-md border border-line bg-white px-5 py-3.5 text-sm">
+              <span>Your saved progress has been restored.</span>
               <div className="flex shrink-0 items-center gap-3">
                 <button type="button" className="text-muted underline-offset-4 hover:text-ink hover:underline" onClick={startOver}>Start over</button>
                 <button type="button" aria-label="Dismiss" className="text-muted hover:text-ink" onClick={() => setRestored(false)}>✕</button>
@@ -241,17 +241,17 @@ export default function Brief() {
           )}
 
           <div ref={topRef} tabIndex={-1} className="scroll-mt-28 outline-none">
-            <p className="eyebrow">
-              {meta.eyebrow} <span className="text-neutral-400">of {TOTAL_STEPS}</span>
+            <p className="text-sm text-muted">
+              Step {Math.min(step, STEPS.length) + 1} of {TOTAL_STEPS}
             </p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{meta.title}</h1>
-            <p className="mt-3 max-w-2xl text-muted">{meta.description}</p>
+            <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{meta.title}</h1>
+            <p className="mt-2 max-w-2xl text-muted">{meta.description}</p>
           </div>
 
           <form
             key={step}
             noValidate
-            className="card mt-8 animate-rise p-5 sm:p-8"
+            className="card mt-8 p-5 sm:p-8"
             onSubmit={(e) => {
               e.preventDefault()
               if (isReview) submit()
@@ -279,7 +279,7 @@ export default function Brief() {
               <>
                 <ReviewSummary answers={answers} onEdit={editFromReview} />
                 <div className="mt-8 border-t border-line pt-8">
-                  <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${confirmError && !confirmed ? 'border-danger' : confirmed ? 'border-ink' : 'border-line'}`}>
+                  <label className={`flex cursor-pointer items-start gap-3 rounded-md border p-4 transition-colors ${confirmError && !confirmed ? 'border-danger' : confirmed ? 'border-ink' : 'border-line'}`}>
                     <input
                       type="checkbox"
                       className="mt-0.5 size-5 shrink-0 accent-black"
@@ -304,13 +304,13 @@ export default function Brief() {
             )}
 
             {attempted && errorCount > 0 && (
-              <div role="alert" className="mt-8 flex items-start gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-danger">
+              <div role="alert" className="mt-8 flex items-start gap-2 rounded-md bg-red-50 px-4 py-3 text-sm text-danger">
                 <Alert className="mt-0.5 size-4 shrink-0" />
                 {errorCount === 1 ? 'One answer needs your attention.' : `${errorCount} answers need your attention.`}
               </div>
             )}
             {submitError && (
-              <div role="alert" className="mt-8 flex items-start gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-danger">
+              <div role="alert" className="mt-8 flex items-start gap-2 rounded-md bg-red-50 px-4 py-3 text-sm text-danger">
                 <Alert className="mt-0.5 size-4 shrink-0" />
                 {submitError}
               </div>
@@ -319,18 +319,18 @@ export default function Brief() {
             <div className="mt-10 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
               {step > 0 ? (
                 <button type="button" onClick={back} className="btn-ghost" disabled={submitting}>
-                  <ArrowLeft /> Previous
+                  Previous
                 </button>
               ) : (
-                <Link to="/" className="btn-ghost"><ArrowLeft /> Home</Link>
+                <Link to="/" className="btn-ghost">Home</Link>
               )}
               {isReview ? (
                 <button type="submit" className="btn-primary min-w-48" disabled={submitting || uploading} aria-busy={submitting}>
-                  {submitting ? (<><span className="spinner" /> Submitting…</>) : (<>Submit project brief <ArrowRight /></>)}
+                  {submitting ? (<><span className="spinner" /> Submitting…</>) : (<>Submit project brief </>)}
                 </button>
               ) : (
                 <button type="submit" className="btn-primary min-w-40" disabled={uploading}>
-                  {uploading ? (<><span className="spinner" /> Uploading…</>) : returnToReview ? (<>Save & return to review <ArrowRight /></>) : (<>{step === STEPS.length - 1 ? 'Review answers' : 'Continue'} <ArrowRight /></>)}
+                  {uploading ? (<><span className="spinner" /> Uploading…</>) : returnToReview ? (<>Save & return to review </>) : (<>{step === STEPS.length - 1 ? 'Review answers' : 'Continue'} </>)}
                 </button>
               )}
             </div>

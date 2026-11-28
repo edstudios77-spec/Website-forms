@@ -17,7 +17,7 @@ function NotFound() {
   return (
     <div className="grid min-h-dvh place-items-center px-5 text-center">
       <div>
-        <p className="eyebrow">404</p>
+        <p className="text-sm text-muted">Error 404</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">This page doesn’t exist.</h1>
         <Link to="/" className="btn-primary mt-8">Go to the start</Link>
       </div>

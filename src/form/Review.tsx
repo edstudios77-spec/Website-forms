@@ -12,8 +12,7 @@ export function ReviewSummary({ answers, onEdit }: { answers: Answers; onEdit?: 
         return (
           <section key={step.id} className="py-6 first:pt-0 last:pb-0" aria-labelledby={`rv-${step.id}`}>
             <div className="mb-4 flex items-center justify-between gap-4">
-              <h2 id={`rv-${step.id}`} className="flex items-baseline gap-3 text-lg font-semibold tracking-tight">
-                <span className="font-mono text-xs font-normal text-muted">{String(i + 1).padStart(2, '0')}</span>
+              <h2 id={`rv-${step.id}`} className="text-base font-semibold">
                 {step.title}
               </h2>
               {onEdit && (
@@ -35,7 +34,7 @@ export function ReviewSummary({ answers, onEdit }: { answers: Answers; onEdit?: 
                       ) : (
                         <ul className="flex flex-wrap gap-1.5">
                           {v.map((x) => (
-                            <li key={x} className="rounded-full bg-wash px-3 py-1 text-sm">{x}</li>
+                            <li key={x} className="rounded border border-line px-2 py-0.5 text-sm">{x}</li>
                           ))}
                         </ul>
                       )

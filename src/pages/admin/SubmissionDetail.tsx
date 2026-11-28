@@ -179,7 +179,7 @@ export default function SubmissionDetail() {
     return (
       <AdminLayout>
         <Link to="/admin" className="btn-ghost -ml-4"><ArrowLeft /> All briefs</Link>
-        <p className="mt-6 flex items-center gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-danger"><Alert /> {error}</p>
+        <p className="mt-6 flex items-center gap-2 rounded-md bg-red-50 px-4 py-3 text-sm text-danger"><Alert /> {error}</p>
       </AdminLayout>
     )
 
@@ -193,7 +193,7 @@ export default function SubmissionDetail() {
       <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="font-mono text-sm text-muted">{sub.reference}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{sub.project_name}</h1>
+          <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{sub.project_name}</h1>
           <p className="mt-2 text-muted">
             {c.full_name} · {c.company_name} · Submitted {dt(sub.created_at)}
           </p>
@@ -206,7 +206,7 @@ export default function SubmissionDetail() {
       </div>
 
       {error && (
-        <p role="alert" className="mt-6 flex items-center justify-between gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-danger">
+        <p role="alert" className="mt-6 flex items-center justify-between gap-2 rounded-md bg-red-50 px-4 py-3 text-sm text-danger">
           <span className="flex items-center gap-2"><Alert /> {error}</span>
           <button onClick={() => setError(null)} aria-label="Dismiss"><X /></button>
         </p>
@@ -225,8 +225,8 @@ export default function SubmissionDetail() {
             ) : (
               <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                 {assets.map((a) => (
-                  <li key={a.id} className="flex items-center gap-3 rounded-2xl border border-line p-3">
-                    <button type="button" onClick={() => open(a)} className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-wash" aria-label={`Preview ${a.file_name}`}>
+                  <li key={a.id} className="flex items-center gap-3 rounded-md border border-line p-3">
+                    <button type="button" onClick={() => open(a)} className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-md bg-wash" aria-label={`Preview ${a.file_name}`}>
                       {thumbs[a.storage_path] ? (
                         <img src={thumbs[a.storage_path]} alt="" className="size-full object-cover" />
                       ) : (
@@ -296,14 +296,14 @@ export default function SubmissionDetail() {
             <p className="mt-1 text-xs text-muted">Only visible to the Baiden Creatives team.</p>
             <form onSubmit={addNote} className="mt-4 print:hidden">
               <label htmlFor="note" className="sr-only">New note</label>
-              <textarea id="note" className="input min-h-24 text-sm" placeholder="Add a note…" value={note} maxLength={10000} onChange={(e) => setNote(e.target.value)} />
+              <textarea id="note" className="input min-h-24 text-sm" placeholder="Add a note" value={note} maxLength={10000} onChange={(e) => setNote(e.target.value)} />
               <button className="btn-primary btn-sm mt-2 w-full" disabled={noteBusy || !note.trim()}>
                 {noteBusy ? <span className="spinner" /> : 'Add note'}
               </button>
             </form>
             <ul className="mt-4 space-y-3">
               {notes.map((n) => (
-                <li key={n.id} className="rounded-2xl bg-wash p-3.5 text-sm">
+                <li key={n.id} className="rounded-md bg-wash p-3.5 text-sm">
                   <p className="whitespace-pre-wrap">{n.body}</p>
                   <div className="mt-2 flex items-center justify-between text-xs text-muted">
                     <span>{n.author_email ?? 'Team'} · {dt(n.created_at)}</span>
@@ -330,9 +330,9 @@ export default function SubmissionDetail() {
           </div>
           <div className="flex min-h-0 flex-1 items-center justify-center" onClick={(e) => e.stopPropagation()}>
             {preview.asset.mime_type === 'application/pdf' ? (
-              <iframe src={preview.url} title={preview.asset.file_name} className="size-full rounded-2xl bg-white" />
+              <iframe src={preview.url} title={preview.asset.file_name} className="size-full rounded-md bg-white" />
             ) : (
-              <img src={preview.url} alt={preview.asset.file_name} className="max-h-full max-w-full rounded-2xl object-contain" />
+              <img src={preview.url} alt={preview.asset.file_name} className="max-h-full max-w-full rounded-md object-contain" />
             )}
           </div>
         </div>

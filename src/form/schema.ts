@@ -130,16 +130,16 @@ export const ADVANCED_FEATURES = new Set([
 
 export const FEATURE_PROMPTS: Record<string, string> = {
   'User registration and login': 'Who signs up, and what can they do once logged in?',
-  'Admin dashboard': 'What do you need to manage — orders, users, content, reports?',
-  'Customer dashboard': 'What should customers see — orders, bookings, downloads, profile?',
-  'Online payments': 'Card payments? Which provider (Paystack, Stripe, Flutterwave…)? One-off or subscriptions?',
-  'Mobile Money payments': 'Which networks (MTN, Telecel, AirtelTigo…)? Any existing merchant account?',
+  'Admin dashboard': 'What do you need to manage (orders, users, content, reports)?',
+  'Customer dashboard': 'What should customers see (orders, bookings, downloads, profile)?',
+  'Online payments': 'Card payments? Which provider (Paystack, Stripe, Flutterwave, etc.)? One-off or subscriptions?',
+  'Mobile Money payments': 'Which networks (MTN, Telecel, AirtelTigo)? Any existing merchant account?',
   'Shopping cart and checkout': 'Roughly how many products? Delivery, pickup, discounts, taxes?',
   'Product management': 'Who adds products, and what details does each product need (sizes, variants, stock)?',
   'Booking and appointment scheduling': 'What is booked, by whom, and are deposits or confirmations required?',
   'Live chat': 'Who answers chats, and during which hours?',
   'Search and filtering': 'What will people search, and what filters do they need?',
-  'Newsletter subscriptions': 'Do you use a provider already (Mailchimp, Brevo…)?',
+  'Newsletter subscriptions': 'Do you use a provider already (Mailchimp, Brevo, etc.)?',
   'Email notifications': 'Which events should trigger emails, and to whom?',
   'Other custom functionality': 'Describe the functionality in as much detail as you can.',
 }
@@ -179,7 +179,7 @@ export const STEPS: Step[] = [
     id: 'client',
     eyebrow: 'Step 1',
     title: 'Client information',
-    description: 'Who are we working with? We use these details to contact you about your project.',
+    description: 'We use these details to contact you about your project.',
     fields: [
       { id: 'fullName', label: 'Full name', type: 'text', required: true, minLength: 2, maxLength: 160, autoComplete: 'name', half: true },
       { id: 'companyName', label: 'Business / company name', type: 'text', required: true, maxLength: 200, autoComplete: 'organization', half: true },
@@ -195,7 +195,7 @@ export const STEPS: Step[] = [
     id: 'overview',
     eyebrow: 'Step 2',
     title: 'Website overview',
-    description: 'Give us the big picture. Plain language is perfect — there are no wrong answers.',
+    description: 'Give us the big picture. Plain language is fine.',
     fields: [
       { id: 'projectName', label: 'Website / project name', type: 'text', required: true, maxLength: 200 },
       { id: 'about', label: 'What is the website about?', type: 'textarea', required: true, maxLength: 3000 },
@@ -219,13 +219,13 @@ export const STEPS: Step[] = [
     id: 'design',
     eyebrow: 'Step 4',
     title: 'Design preferences',
-    description: 'Help us understand the look and feel you have in mind.',
+    description: 'Tell us about the look and feel you have in mind.',
     fields: [
-      { id: 'appearance', label: 'Describe your ideal website appearance', type: 'textarea', required: true, maxLength: 3000, placeholder: 'Calm and spacious, bold and energetic, warm and friendly…' },
-      { id: 'palette', label: 'Preferred colour palette', type: 'text', maxLength: 300, placeholder: 'e.g. Black, white and gold — or “use our brand colours”' },
+      { id: 'appearance', label: 'Describe your ideal website appearance', type: 'textarea', required: true, maxLength: 3000, placeholder: 'For example: clean and simple, bold, warm and friendly' },
+      { id: 'palette', label: 'Preferred colour palette', type: 'text', maxLength: 300, placeholder: 'e.g. Black, white and gold' },
       { id: 'mode', label: 'Light mode, dark mode or both?', type: 'radio', required: true, options: ['Light mode', 'Dark mode', 'Both', 'No preference'] },
       { id: 'style', label: 'Preferred design style', type: 'checkboxes', required: true, options: ['Minimalist', 'Modern', 'Luxury', 'Corporate', 'Creative', 'Futuristic', 'Other'], otherOption: 'Other' },
-      { id: 'references', label: 'Website reference links', type: 'tags', placeholder: 'Paste a link and press Enter', help: 'Websites you like, and what you like about them is a bonus.' },
+      { id: 'references', label: 'Website reference links', type: 'tags', placeholder: 'Paste a link and press Enter', help: 'Websites you like the look or functionality of.' },
       { id: 'inspirationFiles', label: 'Screenshots or design inspiration', type: 'files', fileKind: 'inspiration', accept: 'image/*,.pdf', help: 'Images or PDFs, up to 15 MB each.' },
     ],
   },
@@ -244,7 +244,7 @@ export const STEPS: Step[] = [
     id: 'features',
     eyebrow: 'Step 6',
     title: 'Features & functionality',
-    description: 'Select what your website needs to do. For advanced features, tell us what you expect.',
+    description: 'Select the features your website needs. For more complex features, briefly describe what you expect.',
     fields: [
       { id: 'features', label: 'Features', type: 'checkboxes', options: FEATURES },
       { id: 'featureDetails', label: 'Tell us more about these features', type: 'feature-details', required: true, showIf: ({ a }) => Array.isArray(a.features?.features) && (a.features.features as string[]).some((f) => ADVANCED_FEATURES.has(f)) },
@@ -254,11 +254,11 @@ export const STEPS: Step[] = [
     id: 'assets',
     eyebrow: 'Step 7',
     title: 'Content & brand assets',
-    description: 'Let us know what you already have. Missing pieces are fine — we can help create them.',
+    description: 'Let us know what you already have. If something is missing, we can help create it.',
     fields: [
       ...ASSETS.map<Field>((x) => ({ id: x.id, label: x.label, type: 'radio', required: true, options: ASSET_OPTIONS, half: true })),
       { id: 'assetFiles', label: 'Upload your assets', type: 'files', fileKind: 'brand_asset', accept: FILE_ACCEPT, help: 'Logos, images, documents, brand guidelines. Up to 15 MB per file. Large videos can be shared by link below.' },
-      { id: 'assetLinks', label: 'Links to files (Google Drive, Dropbox, WeTransfer…)', type: 'tags', placeholder: 'Paste a link and press Enter' },
+      { id: 'assetLinks', label: 'Links to files (Google Drive, Dropbox, WeTransfer)', type: 'tags', placeholder: 'Paste a link and press Enter' },
     ],
   },
   {
@@ -282,9 +282,9 @@ export const STEPS: Step[] = [
     id: 'timeline',
     eyebrow: 'Step 9',
     title: 'Budget & timeline',
-    description: 'This helps us propose the right scope. Estimates are completely fine.',
+    description: 'Approximate figures are fine.',
     fields: [
-      { id: 'budget', label: 'Expected project budget', type: 'select', required: true, options: ['Under GH₵ 5,000', 'GH₵ 5,000 – 10,000', 'GH₵ 10,000 – 25,000', 'GH₵ 25,000 – 50,000', 'Above GH₵ 50,000', 'Not sure yet — I need guidance'], half: true },
+      { id: 'budget', label: 'Expected project budget', type: 'select', required: true, options: ['Under GH₵ 5,000', 'GH₵ 5,000 – 10,000', 'GH₵ 10,000 – 25,000', 'GH₵ 25,000 – 50,000', 'Above GH₵ 50,000', 'Not sure yet'], half: true },
       { id: 'urgency', label: 'Project urgency', type: 'select', required: true, options: ['Flexible', 'Standard (1–2 months)', 'Soon (within 1 month)', 'Urgent (within 2 weeks)'], half: true },
       { id: 'preferredDate', label: 'Preferred completion date', type: 'date', half: true },
       { id: 'hasLaunchDate', label: 'Is there a specific launch date?', type: 'radio', required: true, options: YES_NO, half: true },
@@ -299,7 +299,7 @@ export const REVIEW_STEP = {
   id: 'review',
   eyebrow: 'Step 10',
   title: 'Final review',
-  description: 'Check your answers. Select “Edit” on any section to change it.',
+  description: 'Please check your answers before submitting. Use “Edit” to change a section.',
 }
 
 export const TOTAL_STEPS = STEPS.length + 1

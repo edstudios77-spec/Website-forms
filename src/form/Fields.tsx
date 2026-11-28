@@ -128,7 +128,7 @@ function Control(p: Props & { id: string; describedBy?: string }) {
             ))}
           </div>
           {otherChecked && (
-            <div className="mt-3 animate-rise">
+            <div className="mt-3">
               <label htmlFor={`${id}-other`} className="sr-only">Describe “{f.otherOption}”</label>
               <input
                 id={`${id}-other`}
@@ -167,7 +167,7 @@ function Control(p: Props & { id: string; describedBy?: string }) {
             const fid = `${id}-${feat.replace(/\W+/g, '-')}`
             const missing = Boolean(error) && !d[feat]?.trim()
             return (
-              <div key={feat} className="card animate-rise p-4 sm:p-5">
+              <div key={feat} className="card p-4 sm:p-5">
                 <label htmlFor={fid} className="block font-medium">{feat}</label>
                 <p className="mb-3 text-[13px] text-muted">{FEATURE_PROMPTS[feat]}</p>
                 <textarea
@@ -193,10 +193,10 @@ function Chip({ type, name, checked, onChange, label }: { type: 'radio' | 'check
       <input type={type} name={name} checked={checked} onChange={onChange} className="peer sr-only" />
       <span
         aria-hidden="true"
-        className={`grid size-5 shrink-0 place-items-center border transition-colors ${type === 'radio' ? 'rounded-full' : 'rounded-md'} ${checked ? 'border-white bg-white' : 'border-neutral-300'}`}
+        className={`grid size-5 shrink-0 place-items-center border transition-colors ${type === 'radio' ? 'rounded-full' : 'rounded-sm'} ${checked ? 'border-ink bg-ink' : 'border-neutral-400'}`}
       >
-        {checked && (type === 'radio' ? <span className="size-2 rounded-full bg-ink" /> : (
-          <svg viewBox="0 0 24 24" className="size-3.5 text-ink" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+        {checked && (type === 'radio' ? <span className="size-2 rounded-full bg-white" /> : (
+          <svg viewBox="0 0 24 24" className="size-3.5 text-white" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
         ))}
       </span>
       <span className="leading-snug">{label}</span>
@@ -233,14 +233,14 @@ function TagsInput({ value, onChange, placeholder, ...rest }: { value: string[];
           onKeyDown={onKey}
           onBlur={() => draft.trim() && add()}
         />
-        <button type="button" className="btn-secondary shrink-0 rounded-2xl px-5" onClick={add} disabled={!draft.trim()}>
+        <button type="button" className="btn-secondary shrink-0 rounded-md px-5" onClick={add} disabled={!draft.trim()}>
           Add
         </button>
       </div>
       {value.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-2">
           {value.map((t) => (
-            <li key={t} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-wash py-1.5 pr-1.5 pl-3.5 text-sm">
+            <li key={t} className="inline-flex max-w-full items-center gap-1.5 rounded border border-line bg-wash py-1 pr-1 pl-2.5 text-sm">
               <span className="truncate">{t}</span>
               <button
                 type="button"
@@ -311,11 +311,10 @@ function FilesInput({ id, describedBy, accept, kind, draftId, value, onChange, o
         onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); handle(e.dataTransfer.files) }}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border border-dashed px-6 py-10 text-center transition-colors ${drag ? 'border-ink bg-wash' : 'border-neutral-300 hover:border-ink'}`}
+        className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-dashed bg-white px-6 py-8 text-center transition-colors ${drag ? 'border-ink bg-wash' : 'border-neutral-300 hover:border-ink'}`}
       >
-        <span className="grid size-11 place-items-center rounded-full bg-wash"><Upload /></span>
-        <span className="font-medium">Drop files here or <span className="underline underline-offset-4">browse</span></span>
-        <span className="text-[13px] text-muted">Files upload securely as soon as you add them.</span>
+        <Upload className="size-5 text-muted" />
+        <span className="text-[15px]">Drag files here or <span className="font-medium underline underline-offset-4">choose files</span></span>
         <input
           ref={inputRef}
           id={id}
@@ -331,7 +330,7 @@ function FilesInput({ id, describedBy, accept, kind, draftId, value, onChange, o
       {(value.length > 0 || pending.length > 0) && (
         <ul className="mt-3 space-y-2" aria-live="polite">
           {value.map((f) => (
-            <li key={f.path} className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3">
+            <li key={f.path} className="flex items-center gap-3 rounded-md border border-line px-4 py-3">
               <FileIcon className="size-5 shrink-0 text-muted" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{f.name}</span>
@@ -343,7 +342,7 @@ function FilesInput({ id, describedBy, accept, kind, draftId, value, onChange, o
             </li>
           ))}
           {pending.map((f) => (
-            <li key={f.key} className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${f.error ? 'border-red-200 bg-red-50/50' : 'border-line'}`}>
+            <li key={f.key} className={`flex items-center gap-3 rounded-md border px-4 py-3 ${f.error ? 'border-red-200 bg-red-50/50' : 'border-line'}`}>
               {f.error ? <Alert className="size-5 shrink-0 text-danger" /> : <span className="spinner shrink-0 text-muted" />}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{f.name}</span>
