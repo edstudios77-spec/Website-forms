@@ -19,38 +19,41 @@ Staff manage the submitted briefs from a private admin dashboard.
 
 ## Setup
 
-### 1. Create a PostgreSQL database
+1. **Connect a PostgreSQL database.** In Vercel, go to the project, then **Storage**, then **Create Database**. Choose **Neon** (free) and connect it to this project. That sets `DATABASE_URL` automatically. Any other PostgreSQL 13+ database also works: add its connection string as `DATABASE_URL` in **Settings → Environment Variables**.
+2. **Redeploy** (Deployments → ⋯ → Redeploy). The app creates its tables automatically on first use.
+3. **Create the first staff account.** Open `/admin` on the site. While no staff account exists, it shows a setup form that asks for the setup code (the `SETUP_CODE` environment variable). After the first account exists, the setup form is permanently disabled.
 
-Any PostgreSQL 13+ server works, including Neon, Vercel Postgres (Neon), Railway, Render, Supabase Postgres or your own server.
-Copy its connection string.
-
-### 2. Create the tables and the first admin
+Add or reset staff accounts from a computer with the repository:
 
 ```bash
-cp .env.example .env.local        # set DATABASE_URL
 npm install
-npm run db:migrate                 # creates the tables (safe to re-run)
-npm run admin:create -- you@example.com "Your Name"
 ```
 
-`admin:create` asks for a password of at least 10 characters. Run it again for the same email to reset that admin's password. Resetting a password also signs that admin out everywhere.
+```bash
+DATABASE_URL=postgres://... npm run admin:create -- name@example.com "Full Name"
+```
 
-### 3. Run locally
+### Run locally
 
 ```bash
+cp .env.example .env.local   # set DATABASE_URL (and optionally SETUP_CODE)
+npm install
 npm run dev
 ```
 
-The Vite dev server runs the `/api` routes as well, so the whole app works locally.
+The Vite dev server serves the `/api` routes as well.
 
-### 4. Deploy to Vercel
+### Environment variables
 
-In the Vercel project, go to **Settings → Environment Variables** and add `DATABASE_URL`. Then redeploy.
-If your database uses a self-signed certificate, also set `DATABASE_SSL=no-verify`. If it has no SSL, set `DATABASE_SSL=disable`.
+| Name | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | PostgreSQL connection string (`POSTGRES_URL` also works) |
+| `SETUP_CODE` | For first setup | Code for creating the first staff account at `/admin` (12+ characters) |
+| `DATABASE_SSL` | No | `disable` for servers without SSL, `no-verify` for self-signed certificates |
 
 ## Database
 
-The schema is in `db/schema.sql`:
+The schema is in `server/schema.ts`. It is applied automatically on first connection and by `npm run db:migrate`.
 
 | Table | Holds |
 | --- | --- |

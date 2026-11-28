@@ -15,15 +15,15 @@ export default function Landing() {
         </div>
       </header>
 
-      <main className="flex-1">
-        <section className="container-page py-16 sm:py-24">
-          <div className="max-w-2xl">
+      <main className="flex flex-1 flex-col">
+        <section className="container-page flex flex-1 flex-col items-center justify-center py-20 text-center sm:py-28">
+          <div className="mx-auto max-w-2xl">
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Let’s Build Something Great.</h1>
             <p className="mt-5 text-lg leading-relaxed text-muted">
               Every great website starts with a clear vision. Tell us about your business, your goals and what you want
               your website to achieve. We’ll take it from there.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <div className="mt-8 flex flex-col items-center gap-3">
               <Link to="/brief" className="btn-primary">
                 {hasDraft ? 'Continue Your Project Brief' : 'Start Your Project Brief'}
               </Link>
@@ -31,7 +31,7 @@ export default function Landing() {
             </div>
           </div>
 
-          <figure className="mt-16 max-w-2xl border-l-2 border-ink pl-5">
+          <figure className="mx-auto mt-16 max-w-xl border-t border-line pt-8">
             <blockquote className="text-lg leading-relaxed">
               “People do business with people they know, like and trust. We don’t just build websites. What we build is
               credibility.”
@@ -39,7 +39,6 @@ export default function Landing() {
             <figcaption className="mt-3 text-sm text-muted">Michael, Daniel &amp; David, Trustworthy</figcaption>
           </figure>
         </section>
-
       </main>
 
       <SiteFooter />

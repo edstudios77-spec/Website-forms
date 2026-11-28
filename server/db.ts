@@ -1,12 +1,13 @@
 import pg from 'pg'
 import { HttpError } from './http.js'
+import { SCHEMA_SQL } from './schema.js'
 
-type G = typeof globalThis & { __bcPool?: pg.Pool }
+type G = typeof globalThis & { __twPool?: pg.Pool; __twReady?: Promise<void> }
 const g = globalThis as G
 
 function createPool() {
-  const url = process.env.DATABASE_URL
-  if (!url) throw new HttpError(503, 'The database is not configured yet.')
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL
+  if (!url) throw new HttpError(503, 'The database is not connected yet.')
   const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url) || /host=\//.test(url)
   // DATABASE_SSL: "disable" | "no-verify" | unset (verify certificates)
   const mode = process.env.DATABASE_SSL
@@ -16,7 +17,37 @@ function createPool() {
   return pool
 }
 
-export const db = () => (g.__bcPool ??= createPool())
+/** Create the tables if they don't exist yet. Runs once per server instance. */
+async function migrate(pool: pg.Pool) {
+  const c = await pool.connect()
+  try {
+    await c.query('begin')
+    await c.query('select pg_advisory_xact_lock(727140)') // one migration at a time
+    await c.query(SCHEMA_SQL)
+    await c.query('commit')
+  } catch (e) {
+    await c.query('rollback').catch(() => {})
+    throw e
+  } finally {
+    c.release()
+  }
+}
+
+async function ready() {
+  const pool = (g.__twPool ??= createPool())
+  g.__twReady ??= migrate(pool).catch((e) => {
+    g.__twReady = undefined // retry on the next request
+    throw e
+  })
+  await g.__twReady
+  return pool
+}
+
+type Row = pg.QueryResultRow
+export const db = () => ({
+  query: async <T extends Row = Row>(text: string, params?: unknown[]) => (await ready()).query<T>(text, params),
+  connect: async () => (await ready()).connect(),
+})
 
 export async function tx<T>(fn: (c: pg.PoolClient) => Promise<T>): Promise<T> {
   const c = await db().connect()

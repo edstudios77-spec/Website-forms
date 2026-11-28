@@ -1,3 +1,6 @@
+// Database schema. Applied automatically on first connection (see server/db.ts)
+// and by `npm run db:migrate`. Every statement is idempotent.
+export const SCHEMA_SQL = `
 -- Trustworthy: client project brief platform
 -- PostgreSQL schema. Safe to run more than once (npm run db:migrate).
 
@@ -121,3 +124,4 @@ create table if not exists status_history (
   changed_at     timestamptz not null default now()
 );
 create index if not exists status_history_submission_idx on status_history (submission_id, changed_at desc);
+`

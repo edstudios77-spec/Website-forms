@@ -10,8 +10,15 @@ let dummyHash: Promise<string> | null = null
 // DELETE /api/admin/session  -> sign out
 export default route({
   GET: async (req, res) => {
-    const admin = await requireAdmin(req)
-    json(res, 200, { admin })
+    try {
+      const admin = await requireAdmin(req)
+      json(res, 200, { admin })
+    } catch (e) {
+      if (!(e instanceof HttpError) || e.status !== 401) throw e
+      // Tell the sign-in page whether the first administrator still needs to be created.
+      const { rows } = await db().query<{ n: number }>('select count(*)::int as n from admins')
+      json(res, 401, { error: e.message, needsSetup: rows[0].n === 0 })
+    }
   },
 
   POST: async (req, res) => {
