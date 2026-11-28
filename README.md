@@ -14,7 +14,7 @@ Staff manage the submitted briefs from a private admin dashboard.
 | `/brief` | Public | Multi-step questionnaire (autosaves, resumable) |
 | `/success/:ref` | Public | Confirmation with project reference |
 | `/admin/login` | Staff | Sign in |
-| `/admin` | Staff | All briefs: search, filters, CSV export |
+| `/admin` | Staff | All briefs: list or full answers, search, filters, downloads |
 | `/admin/briefs/:id` | Staff | Full brief, files, status, notes, history, CSV/JSON/print export |
 
 ## Setup
@@ -50,6 +50,13 @@ The Vite dev server serves the `/api` routes as well.
 | `DATABASE_URL` | Yes | PostgreSQL connection string (`POSTGRES_URL` also works) |
 | `SETUP_CODE` | For first setup | Code for creating the first staff account at `/admin` (12+ characters) |
 | `DATABASE_SSL` | No | `disable` for servers without SSL, `no-verify` for self-signed certificates |
+
+## Downloads
+
+On the admin dashboard (they follow the current filters):
+
+- **Answers spreadsheet**: one CSV with one row per brief and one column per question. It opens in Excel or Google Sheets.
+- **Download everything**: one ZIP containing `All answers.csv`, plus a folder per brief with a readable `Answers.txt` and every file the client uploaded.
 
 ## Database
 

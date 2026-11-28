@@ -15,7 +15,11 @@ export function SiteFooter() {
     <footer className="border-t border-line">
       <div className="container-page flex flex-col gap-1 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>© {new Date().getFullYear()} {BRAND}</p>
-        <p>Websites by Michael, Daniel &amp; David</p>
+        <p>
+          Websites by Michael, Daniel &amp; David
+          <span className="mx-2 text-line">|</span>
+          <Link to="/admin" className="hover:text-ink">Staff login</Link>
+        </p>
       </div>
     </footer>
   )

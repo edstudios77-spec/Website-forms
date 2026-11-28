@@ -5,7 +5,9 @@ import { Alert, Download, Search } from '../../components/Icons'
 import { CATEGORIES, STATUSES, formatDate, statusLabel } from '../../form/schema'
 import { api } from '../../lib/api'
 import { useAdminApi } from '../../lib/auth'
-import { download, toCsv } from '../../lib/export'
+import { download } from '../../lib/export'
+import { answersCsv, buildZip, fetchAllBriefs } from '../../lib/briefExport'
+import { AllAnswers } from './AllAnswers'
 
 type Row = {
   id: string
@@ -27,9 +29,9 @@ type Row = {
 type ListResponse = { rows: Row[]; total: number; pageSize: number; stats: Record<string, number> }
 
 /** Turn the URL filters into API query params (dates become local-day boundaries). */
-function apiParams(params: URLSearchParams, extra: Record<string, string> = {}) {
+function apiParams(params: URLSearchParams, extra: Record<string, string> = {}, withPage = true) {
   const out = new URLSearchParams()
-  for (const k of ['q', 'status', 'type', 'page']) {
+  for (const k of ['q', 'status', 'type', ...(withPage ? ['page'] : [])]) {
     const v = params.get(k)
     if (v) out.set(k, v)
   }
@@ -54,6 +56,7 @@ export default function Dashboard() {
   const [exporting, setExporting] = useState(false)
   const [search, setSearch] = useState(params.get('q') ?? '')
   const page = Math.max(1, Number(params.get('page') ?? 1))
+  const view = params.get('view') ?? ''
   const paramKey = params.toString()
 
   const set = (k: string, v: string) => {
@@ -61,6 +64,7 @@ export default function Dashboard() {
     if (v) p.set(k, v)
     else p.delete(k)
     if (k !== 'page') p.delete('page')
+    if (k === 'view') p.delete('page')
     setParams(p, { replace: true })
   }
 
@@ -85,33 +89,38 @@ export default function Dashboard() {
     }
   }, [paramKey, call])
 
-  const exportCsv = async () => {
+  const [progress, setProgress] = useState<string | null>(null)
+  const filterQuery = apiParams(new URLSearchParams(paramKey), {}, false)
+  const stamp = () => new Date().toISOString().slice(0, 10)
+
+  const exportAnswers = async () => {
     setExporting(true)
+    setError(null)
     try {
-      const r = await call(() => api<ListResponse>(`/api/admin/submissions?${apiParams(new URLSearchParams(paramKey), { all: '1' })}`))
-      const csv = toCsv(
-        r.rows.map((x) => ({
-          Reference: x.reference,
-          Submitted: new Date(x.created_at).toISOString(),
-          Status: statusLabel(x.status),
-          Project: x.project_name,
-          Client: x.client_name,
-          Company: x.company_name,
-          Email: x.email,
-          Phone: x.phone,
-          Country: x.country,
-          Categories: x.categories,
-          Budget: x.budget,
-          Urgency: x.urgency,
-          'Launch date': x.launch_date,
-          Files: x.file_count,
-        })),
-      )
-      download(`trustworthy-briefs-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv')
+      setProgress('Collecting answers')
+      const briefs = await call(() => fetchAllBriefs(filterQuery, (n, t) => setProgress(`Collecting answers (${n} of ${t})`)))
+      download(`Trustworthy briefs ${stamp()}.csv`, answersCsv(briefs), 'text/csv')
     } catch (e) {
       setError((e as Error).message)
     } finally {
       setExporting(false)
+      setProgress(null)
+    }
+  }
+
+  const exportEverything = async () => {
+    setExporting(true)
+    setError(null)
+    try {
+      setProgress('Collecting answers')
+      const briefs = await call(() => fetchAllBriefs(filterQuery, (n, t) => setProgress(`Collecting answers (${n} of ${t})`)))
+      const zip = await buildZip(briefs, setProgress)
+      download(`Trustworthy briefs ${stamp()}.zip`, zip)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setExporting(false)
+      setProgress(null)
     }
   }
 
@@ -130,9 +139,15 @@ export default function Dashboard() {
     <AdminLayout>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <h1 className="text-2xl font-semibold">Project briefs</h1>
-        <button className="btn-secondary btn-sm self-start sm:self-auto" onClick={exportCsv} disabled={exporting || total === 0}>
-          {exporting ? <span className="spinner" /> : <Download />} Export CSV
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {progress && <span className="text-sm text-muted" aria-live="polite">{progress}</span>}
+          <button className="btn-secondary btn-sm" onClick={exportAnswers} disabled={exporting || total === 0}>
+            <Download /> Answers spreadsheet
+          </button>
+          <button className="btn-primary btn-sm" onClick={exportEverything} disabled={exporting || total === 0}>
+            {exporting ? <span className="spinner" /> : <Download />} Download everything
+          </button>
+        </div>
       </div>
 
       <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -194,7 +209,7 @@ export default function Dashboard() {
           className="mt-3 text-sm text-muted underline-offset-4 hover:text-ink hover:underline"
           onClick={() => {
             setSearch('')
-            setParams({}, { replace: true })
+            setParams(view ? { view } : {}, { replace: true })
           }}
         >
           Clear filters
@@ -205,7 +220,28 @@ export default function Dashboard() {
         <p role="alert" className="mt-6 flex items-center gap-2 rounded-md bg-red-50 px-4 py-3 text-sm text-danger"><Alert /> {error}</p>
       )}
 
-      {/* Results */}
+      <div className="mt-6 flex gap-1 border-b border-line" role="tablist" aria-label="View">
+        {[
+          ['', 'List'],
+          ['answers', 'All answers'],
+        ].map(([v, label]) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => set('view', v)}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${view === v ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {view === 'answers' ? (
+        <AllAnswers query={filterQuery} page={page} onPage={(p) => set('page', String(p))} />
+      ) : (
+        <>
       <div className="card mt-6 overflow-hidden">
         {loading && !data ? (
           <div className="grid h-48 place-items-center text-muted"><span className="spinner size-6" aria-label="Loading" /></div>
@@ -274,6 +310,8 @@ export default function Dashboard() {
             <button className="btn-secondary btn-sm" disabled={page >= pages} onClick={() => set('page', String(page + 1))}>Next</button>
           </div>
         </nav>
+      )}
+        </>
       )}
     </AdminLayout>
   )
